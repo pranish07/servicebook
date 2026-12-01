@@ -1,0 +1,134 @@
+# ServiceBook development Compose stack.
+#
+# Start everything:
+#   docker compose up --build
+#
+# Stop:
+#   docker compose down
+#
+# Notes:
+#  - The realtime WebSocket bridge requires Redis; Redis is started here.
+#  - The notification outbox worker runs as its own container sharing the
+#    backend image (CMD overridden to `worker`).
+#  - PostgreSQL persists data in a named volume so restarts keep your demo data.
+#  - Local Docker Desktop/WSL was unavailable in this environment; this file is
+#    the authoritative deployment spec but could not be smoke-tested here.
+
+services:
+  db:
+    image: postgres:16.9
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - servicebook_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      ENVIRONMENT: ${ENVIRONMENT}
+      SECRET_KEY: ${SECRET_KEY}
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE}
+      COOKIE_SECURE: ${COOKIE_SECURE}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS}
+      CANCELLATION_WINDOW_HOURS: ${CANCELLATION_WINDOW_HOURS}
+      BOOKING_LEAD_TIME_MINUTES: ${BOOKING_LEAD_TIME_MINUTES}
+      BOOKING_MAX_ADVANCE_DAYS: ${BOOKING_MAX_ADVANCE_DAYS}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED}
+      MAX_REQUEST_BODY_BYTES: ${MAX_REQUEST_BODY_BYTES}
+      DB_POOL_SIZE: ${DB_POOL_SIZE}
+      EMAIL_BACKEND: ${EMAIL_BACKEND}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_STARTTLS: ${SMTP_STARTTLS}
+      SEED_ON_START: ${SEED_ON_START}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+      SEED_CUSTOMER_EMAIL: ${SEED_CUSTOMER_EMAIL}
+      SEED_CUSTOMER_PASSWORD: ${SEED_CUSTOMER_PASSWORD}
+      METRICS_ENABLED: ${METRICS_ENABLED}
+      METRICS_TOKEN: ${METRICS_TOKEN}
+      RUN_WORKER_IN_API: ${RUN_WORKER_IN_API}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "
+        alembic upgrade head &&
+        uvicorn app.main:app --host 0.0.0.0 --port 8000
+      "
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      REDIS_URL: ${REDIS_URL}
+      ENVIRONMENT: ${ENVIRONMENT}
+      SECRET_KEY: ${SECRET_KEY}
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE}
+      COOKIE_SECURE: ${COOKIE_SECURE}
+      CORS_ORIGINS: ${CORS_ORIGINS}
+      ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES}
+      EMAIL_BACKEND: ${EMAIL_BACKEND}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT}
+      SMTP_USERNAME: ${SMTP_USERNAME}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_FROM: ${SMTP_FROM}
+      SMTP_STARTTLS: ${SMTP_STARTTLS}
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: python -m app.worker.main
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL}
+      VITE_WS_BASE_URL: ${VITE_WS_BASE_URL}
+      VITE_PROXY_TARGET: ${VITE_PROXY_TARGET}
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_started
+
+volumes:
+  servicebook_postgres_data:

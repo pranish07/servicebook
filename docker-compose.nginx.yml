@@ -1,0 +1,22 @@
+# nginx Compose override — adds the production reverse proxy in front of the
+# backend API and frontend build.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.nginx.yml up --build
+#
+# Public ports:
+#   8080 -> nginx (API + static site)
+#   8000 -> backend (direct, for debugging)
+#   5173 -> frontend dev server (direct, for debugging)
+
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      backend:
+        condition: service_started
+      frontend:
+        condition: service_started
