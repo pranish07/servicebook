@@ -1,0 +1,38 @@
+[importlinter]
+root_package = app
+include_external_packages = False
+
+[importlinter:contract:bookings-layers]
+name = Bookings layering: router -> service -> repository -> models
+type = layers
+layers =
+    app.modules.bookings.router
+    app.modules.bookings.service
+    app.modules.bookings.repository
+    app.modules.bookings.models
+
+[importlinter:contract:services-layers]
+name = Services layering: router -> service -> repository -> models
+type = layers
+layers =
+    app.modules.services.router
+    app.modules.services.service
+    app.modules.services.repository
+    app.modules.services.models
+
+[importlinter:contract:notifications-layers]
+name = Notifications layering: router -> service -> repository -> models
+type = layers
+layers =
+    app.modules.notifications.router
+    app.modules.notifications.service
+    app.modules.notifications.repository
+    app.modules.notifications.models
+
+[importlinter:contract:auth-layers]
+name = Auth layering: router -> service > dependencies
+type = layers
+layers =
+    app.modules.auth.router
+    app.modules.auth.service
+    app.modules.auth.dependencies
