@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ServiceBook">
+  <rect width="64" height="64" rx="16" fill="#0f3d36" />
+  <path d="M18 22h28v6H18zM18 32h18v6H18z" fill="#d5f5eb" />
+  <path d="M42 36l6 6-6 6-6-6z" fill="#c58c46" />
+</svg>
