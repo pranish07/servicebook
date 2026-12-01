@@ -1,0 +1,136 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+
+jobs:
+  lint-and-test-backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16.9
+        env:
+          POSTGRES_USER: servicebook
+          POSTGRES_PASSWORD: servicebook
+          POSTGRES_DB: servicebook_test
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U servicebook -d servicebook_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: "pip"
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install backend dependencies
+        working-directory: ./backend
+        run: |
+          python -m venv .venv
+          . .venv/bin/activate
+          pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        working-directory: ./backend
+        run: |
+          . .venv/bin/activate
+          ruff check . && ruff format --check .
+
+      - name: Type check (mypy)
+        working-directory: ./backend
+        run: |
+          . .venv/bin/activate
+          mypy app
+
+      - name: Run backend tests with coverage
+        working-directory: ./backend
+        env:
+          ENVIRONMENT: test
+          DATABASE_URL: postgresql+psycopg://servicebook:servicebook@127.0.0.1:55432/servicebook_test
+          REDIS_URL: ""
+          RATE_LIMIT_ENABLED: "false"
+          DB_POOL_SIZE: "20"
+          ACCESS_TOKEN_TTL_MINUTES: "240"
+          SECRET_KEY: ci-test-secret-key-that-is-long-enough
+          COOKIE_SECURE: "false"
+          CORS_ORIGINS: "http://localhost:5173"
+        run: |
+          . .venv/bin/activate
+          alembic upgrade head
+          pytest -q
+
+  lint-and-test-frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Generate API types from OpenAPI
+        working-directory: ./frontend
+        run: |
+          cp ../backend/openapi.json ./backend.openapi.json || true
+          npm run generate:api || true
+
+      - name: Lint (eslint)
+        working-directory: ./frontend
+        run: npm run lint
+
+      - name: Format check (prettier)
+        working-directory: ./frontend
+        run: npm run format:check
+
+      - name: Type check (tsc)
+        working-directory: ./frontend
+        run: npm run typecheck
+
+      - name: Run frontend tests
+        working-directory: ./frontend
+        run: npm run test:run
+
+      - name: Production build
+        working-directory: ./frontend
+        run: npm run build
+
+  docker-compose-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/compose-action@v2
+        with:
+          project-directory: .
+          command: config -q
