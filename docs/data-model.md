@@ -131,6 +131,96 @@ Indexes: `uq_bookings_reference`, `uq_bookings_customer_idempotency`,
 - Service `closing_time > opening_time` enforced in Pydantic (and documented for
   DB triggers if added later).
 
+### ER Diagram (Mermaid)
+
+```mermaid
+erDiagram
+    users {
+        uuid "id PK" id
+        varchar "email, unique, not null" email
+        varchar "full_name, not null" full_name
+        varchar "phone" phone
+        text "password_hash, not null" password_hash
+        varchar "role, CHECK(CUSTOMER/ADMIN), default CUSTOMER" role
+        boolean "default true" is_active
+        timestamptz "last_login_at" last_login_at
+        timestamptz "created_at" created_at
+    }
+    services {
+        uuid "id PK" id
+        varchar "name, not null" name
+        text "description, not null" description
+        varchar "category, not null" category
+        numeric(10,2) "price, not null, >= 0" price
+        int "5-1440" duration_minutes
+        int "5-1440" slot_interval_minutes
+        int "1-1000" capacity
+        time "Asia/Kathmandu wall time" opening_time
+        time "closing_time" closing_time
+        int[] "ISO 1-7" available_weekdays
+        boolean "default true" is_active
+        timestamptz "created_at / updated_at" created_at
+    }
+    bookings {
+        uuid "id PK" id
+        varchar "unique reference, e.g. SB-20261210-A1B2" reference
+        uuid "FK services" service_id
+        uuid "FK users" customer_id
+        varchar "CHECK(5 statuses)" status
+        varchar "frozen at booking time" service_name_snapshot
+        numeric(10,2) "frozen at booking time" price_snapshot
+        timestamptz "Asia/Kathmandu" scheduled_start
+        timestamptz "scheduled_end" scheduled_end
+        varchar "contact_name" contact_name
+        varchar "contact_phone" contact_phone
+        varchar "optional" service_address
+        varchar "optional" notes
+        int "default 1" version
+        timestamptz "cancelled_at" cancelled_at
+        uuid "FK users" cancelled_by_id
+        varchar "optional" cancellation_reason
+        timestamptz "created_at / updated_at" created_at
+    }
+    booking_status_history {
+        uuid "id PK" id
+        uuid "FK bookings" booking_id
+        varchar "from_status" from_status
+        varchar "to_status" to_status
+        varchar "action" action
+        uuid "FK users" changed_by_id
+        varchar "reason, 500" reason
+        timestamptz "created_at" created_at
+    }
+    notifications {
+        uuid "id PK" id
+        uuid "FK users" user_id
+        uuid "FK bookings" booking_id
+        varchar "type" type
+        varchar "title, 200" title
+        text "body" body
+        jsonb "data" data
+        boolean "default false" is_read
+        timestamptz "read_at" read_at
+        timestamptz "created_at" created_at
+    }
+    refresh_tokens {
+        uuid "id PK" id
+        uuid "FK users" user_id
+        text "token_hash" token_hash
+        uuid "rotation family" family_id
+        boolean "revoked" revoked
+        timestamptz "revoked_at" revoked_at
+        timestamptz "expires_at" expires_at
+        timestamptz "created_at" created_at
+    }
+    failed_logins {
+        uuid "id PK" id
+        varchar "email" email
+        varchar "ip_address" ip_address
+        timestamptz "attempted_at" attempted_at
+    }
+```
+```
 ## Delete vs deactivate
 
 - **Deactivate** (`is_active = false`): always allowed; service hidden from
