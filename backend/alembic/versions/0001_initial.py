@@ -119,12 +119,9 @@ def upgrade() -> None:
         "ix_services_active_category", "services", ["is_active", "category"], unique=False
     )
     op.create_index("ix_services_price", "services", ["price"], unique=False)
+    op.execute("CREATE INDEX ix_services_name_trgm ON services USING gin (name gin_trgm_ops)")
     op.execute(
-        "CREATE INDEX ix_services_name_trgm ON services USING gin (name gin_trgm_ops)"
-    )
-    op.execute(
-        "CREATE INDEX ix_services_description_trgm ON services "
-        "USING gin (description gin_trgm_ops)"
+        "CREATE INDEX ix_services_description_trgm ON services USING gin (description gin_trgm_ops)"
     )
 
     op.create_table(
@@ -138,7 +135,9 @@ def upgrade() -> None:
         sa.Column("reference", sa.String(length=11), nullable=False),
         sa.Column("customer_id", postgresql.UUID(as_uuid=True), nullable=False),
         sa.Column("service_id", postgresql.UUID(as_uuid=True), nullable=False),
-        sa.Column("status", sa.String(length=16), server_default=sa.text("'PENDING'"), nullable=False),
+        sa.Column(
+            "status", sa.String(length=16), server_default=sa.text("'PENDING'"), nullable=False
+        ),
         sa.Column("scheduled_start", sa.DateTime(timezone=True), nullable=False),
         sa.Column("scheduled_end", sa.DateTime(timezone=True), nullable=False),
         sa.Column("service_name_snapshot", sa.String(length=200), nullable=False),
@@ -165,9 +164,7 @@ def upgrade() -> None:
             server_default=sa.text("now()"),
             nullable=False,
         ),
-        sa.CheckConstraint(
-            "scheduled_end > scheduled_start", name="ck_bookings_window_ordered"
-        ),
+        sa.CheckConstraint("scheduled_end > scheduled_start", name="ck_bookings_window_ordered"),
         sa.CheckConstraint("version >= 1", name="ck_bookings_version_positive"),
         sa.CheckConstraint(
             "(status = 'CANCELLED') = (cancelled_at IS NOT NULL)",
@@ -330,9 +327,7 @@ def upgrade() -> None:
     op.create_index(
         "ix_refresh_tokens_user_family", "refresh_tokens", ["user_id", "family_id"], unique=False
     )
-    op.create_index(
-        "ix_refresh_tokens_expires_at", "refresh_tokens", ["expires_at"], unique=False
-    )
+    op.create_index("ix_refresh_tokens_expires_at", "refresh_tokens", ["expires_at"], unique=False)
 
     op.create_table(
         "notifications",
@@ -356,9 +351,7 @@ def upgrade() -> None:
         sa.Column("is_read", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("read_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("email_status", sa.String(length=16), nullable=False),
-        sa.Column(
-            "email_attempts", sa.Integer(), server_default=sa.text("0"), nullable=False
-        ),
+        sa.Column("email_attempts", sa.Integer(), server_default=sa.text("0"), nullable=False),
         sa.Column("next_attempt_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("email_last_error", sa.Text(), nullable=True),
         sa.Column(

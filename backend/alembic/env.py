@@ -8,13 +8,12 @@ from __future__ import annotations
 
 from logging.config import fileConfig
 
+import app.db.models  # noqa: F401  (registers all tables)
 from alembic import context
-from sqlalchemy import engine_from_config, pool, text
-from sqlalchemy.engine import Connection
-
 from app.core.config import get_settings
 from app.db.base import Base
-import app.db.models  # noqa: F401  (registers all tables)
+from sqlalchemy import engine_from_config, pool, text
+from sqlalchemy.engine import Connection
 
 config = context.config
 if config.config_file_name is not None:
@@ -41,9 +40,7 @@ def _run(connection: Connection) -> None:
             context.run_migrations()
     finally:
         if connection.dialect.name == "postgresql":
-            connection.execute(
-                text("SELECT pg_advisory_unlock(:key)"), {"key": ADVISORY_LOCK_KEY}
-            )
+            connection.execute(text("SELECT pg_advisory_unlock(:key)"), {"key": ADVISORY_LOCK_KEY})
 
 
 def run_migrations_offline() -> None:
