@@ -1,36 +1,59 @@
 # Render deployment notes
 
-ServiceBook deploys to Render as two web services (api + worker) and one
-PostgreSQL database, plus Redis. Render does not natively run Compose, so each
-service is configured independently from the same Dockerfiles.
+ServiceBook can deploy to Render as a single Docker web service (API + in-process
+worker) backed by an external PostgreSQL database, with the React frontend hosted
+on Vercel. A larger production topology can still run the worker as a separate
+service (see below).
 
 ## Backend API (web service)
 - Runtime: Docker
-- Dockerfile: ./backend/Dockerfile
-- Build command: not needed (Dockerfile builds the image)
-- Start command:
-  `sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"`
-- Health check path: /ready
-- Env vars: see .env.example; set COOKIE_SECURE=true, CORS_ORIGINS to your
-  Render frontend URL, DATABASE_URL from the Render Postgres database,
-  REDIS_URL from a Render Redis instance, SEED_ON_START=false.
+- Dockerfile: `./backend/Dockerfile`
+- Docker context: repository root (`.`)
+- Start command: leave the Render "Docker Command" empty so the image's
+  `CMD ["./docker-entrypoint.sh"]` is used. The entrypoint runs
+  `alembic upgrade head` and then starts uvicorn on `$PORT`.
+- Health check path: `/ready`
+- Environment:
+  - `ENVIRONMENT=production`
+  - `DATABASE_URL` — PostgreSQL URL. `postgres://` and `postgresql://` are
+    normalised to `postgresql+psycopg://` automatically.
+  - `SECRET_KEY` — long random value.
+  - `COOKIE_SECURE=true`
+  - `CORS_ORIGINS` — comma-separated list of the exact frontend origins,
+    e.g. `https://servicebook.vercel.app`.
+  - `BUSINESS_TIMEZONE=Asia/Kathmandu`
+  - `RUN_WORKER_IN_API=true` — runs the notification outbox loop inside the API
+    process (no separate worker service needed for a demo).
+  - `SEED_ON_START=true` only for a demo; set the seed passwords explicitly.
+  - `EMAIL_BACKEND=console`
+  - `RATE_LIMIT_ENABLED=true`
+  - `DB_POOL_SIZE=5` (free instances have a small connection budget)
+  - `ACCESS_TOKEN_TTL_MINUTES=15`
 
-## Worker (background worker)
+## Database
+- Render Postgres works, but the free plan allows one active database per
+  workspace. This deployment uses a free Neon PostgreSQL project instead.
+- Copy the pooled or direct connection string into `DATABASE_URL` and append
+  `?sslmode=require`.
+
+## Worker (optional separate background worker)
 - Runtime: Docker
-- Dockerfile: ./backend/Dockerfile
+- Dockerfile: `./backend/Dockerfile`
 - Start command: `python -m app.worker.main`
-- Env vars: same database/redis/email settings as the API.
+- Env vars: same database/email settings as the API.
+- If you run a dedicated worker, set `RUN_WORKER_IN_API=false` on the API.
 
-## Frontend (static site)
-- Build command: `npm ci && npm run generate:api && npm run build`
-- Publish directory: ./frontend/dist
-- Set VITE_API_BASE_URL to your Render API URL (e.g.
-  https://servicebook-api.onrender.com).
-- The SPA must fall back to index.html for client-side routes (Render "Single
-  Page App" redirect or a rewrite rule).
+## Frontend (Vercel)
+- Framework preset: Vite
+- Root directory: `frontend`
+- Build command: `npm ci && npm run build`
+- Output directory: `dist`
+- Environment: `VITE_WS_BASE_URL=https://<render-api-service>.onrender.com`
+- `frontend/vercel.json` proxies `/api/*` to the Render service so refresh
+  cookies stay first-party, and rewrites client-side routes to `index.html`.
 
 ## Notes
-- Rotating refresh cookies require HTTPS; Render provides TLS by default.
-- Render Postgres provides a `postgres://` URL; the backend config normalises
-  it to `postgresql+psycopg://` automatically.
-- Do not enable SEED_ON_START with the default demo passwords in production.
+- Rotating refresh cookies require HTTPS; Render and Vercel provide TLS by
+  default.
+- Keep `CORS_ORIGINS` in sync with the final Vercel URL.
+- Do not ship the default demo passwords to a real deployment.
