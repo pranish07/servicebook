@@ -24,6 +24,8 @@ WORKDIR /app
 COPY backend/app ./app
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini ./
+COPY backend/docker-entrypoint.sh ./
+RUN chmod +x ./docker-entrypoint.sh
 
 ENV DATABASE_URL=postgresql+psycopg://servicebook:servicebook@db:5432/servicebook \
     REDIS_URL=redis://redis:6379/0 \
@@ -38,5 +40,5 @@ ENV DATABASE_URL=postgresql+psycopg://servicebook:servicebook@db:5432/serviceboo
 EXPOSE 8000
 
 # The API process runs the web server; the notification outbox worker runs as a
-# separate container from the same image via CMD override in Compose.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# separate container from the same image via command override in Compose.
+CMD ["./docker-entrypoint.sh"]
