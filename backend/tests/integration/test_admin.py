@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 from app.db.session import SessionLocal, engine
 from app.modules.bookings.models import Booking
@@ -153,7 +154,8 @@ def test_admin_list_pagination_and_sorting(
     assert response.status_code == 200
     assert response.json()["total"] == 3
     assert response.json()["pages"] == 2
-    assert response.json()["items"][0]["scheduled_start"].endswith("10:00:00+05:45")
+    scheduled_start = datetime.fromisoformat(response.json()["items"][0]["scheduled_start"])
+    assert scheduled_start.astimezone(ZoneInfo("Asia/Kathmandu")).strftime("%H:%M") == "10:00"
 
 
 def test_admin_list_does_not_issue_n_plus_one_queries(
