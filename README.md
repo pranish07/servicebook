@@ -87,9 +87,9 @@ Demo accounts (dev seed):
 - Admin: `admin@servicebook.app` / `Admin123456`
 - Customer: `customer@servicebook.app` / `Customer123456`
 
-## Verified gates (this session)
+## Verified gates (local run)
 
-- Backend: **274 passed**, coverage **91%** (gate 85%)
+- Backend: **275 passed**, coverage **91.10%** (gate 85%)
 - `ruff check`, `ruff format --check`, `mypy app` — all pass
 - Frontend: **33 tests passed**, lint, format:check, typecheck, production build — all pass
 - `docker compose config -q` — all compose files valid
@@ -112,5 +112,5 @@ nginx/            Production reverse proxy
 
 ## License
 
-Internal demonstration project. See the master prompt (section 14) for the
-authoritative requirements traceability.
+Demonstration project. See `docs/traceability.md` for the
+requirements-to-implementation mapping.

@@ -48,9 +48,9 @@ Coverage runs automatically via `pyproject.toml` `addopts`:
 - Concurrency (real threads/barriers): capacity 1×20, 3×10, 10-thread
   idempotency, confirm-vs-cancel, reopen-vs-create
 
-### Results (this session)
-- **274 passed**
-- Coverage **91.07%** (gate 85%)
+### Results (local run)
+- **275 passed**
+- Coverage **91.10%** (gate 85%)
 - `ruff check`, `ruff format --check`, `mypy app` — pass
 
 ## Frontend (vitest)

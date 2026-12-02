@@ -1,16 +1,15 @@
 # Traceability
 
-This document maps the master prompt requirements (section 14 is authoritative)
-to implemented files, tests, and verification status. Items marked **blocked**
-could not be exercised in this session (Docker engine unavailable, no cloud
-credentials).
+This document maps the project requirements to implemented files, tests, and
+verification status. Items marked **blocked** could not be exercised during
+verification (Docker engine unavailable, no cloud credentials).
 
 ## Backend requirements
 
 | Requirement | Implemented | Tests | Verified |
 |-------------|-------------|-------|----------|
 | Python 3.12 in Docker | backend/Dockerfile | — | config only |
-| FastAPI + SQLAlchemy 2.0 sync | app/main.py, app/db/ | unit/integration | 274 passed |
+| FastAPI + SQLAlchemy 2.0 sync | app/main.py, app/db/ | unit/integration | 275 passed |
 | Alembic migrations | alembic/versions/0001_initial.py | alembic check | clean |
 | Pydantic v2 strict schemas | */schemas.py (extra="forbid") | integration | passed |
 | PostgreSQL 16 | docker-compose.yml (postgres:16.9) | real PG :55432 | passed |
@@ -31,7 +30,7 @@ credentials).
 | Notification outbox | email_outbox + worker | test_notifications.py | passed |
 | WS first-message auth + Redis bridge | app/realtime/ | test_realtime.py | passed |
 | Refresh tokens | auth/refresh rotation | integration/test_auth.py | passed |
-| Broad pytest suite + coverage gate | tests/ (274 tests) | coverage 91% ≥ 85% | passed |
+| Broad pytest suite + coverage gate | tests/ (275 tests) | coverage 91.10% ≥ 85% | passed |
 | Coverage gate 85% | pyproject.toml addopts | CI | passed |
 
 ## Frontend requirements

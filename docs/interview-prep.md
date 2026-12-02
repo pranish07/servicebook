@@ -7,7 +7,7 @@ A service booking system: FastAPI/PostgreSQL backend + React/Vite frontend.
 Customers book home-service slots in Asia/Kathmandu time; administrators manage
 the full lifecycle with server-side capacity enforcement, rotating refresh
 tokens, a version-token cache, outbox notifications, and WebSocket live updates.
-Full test suite (274 backend + 33 frontend tests), Docker Compose, CI/CD, and
+Full test suite (275 backend + 33 frontend tests), Docker Compose, CI/CD, and
 docs (ADRs, data model, API, security, traceability, demo script).
 
 ## Backend deep dives
