@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, LogIn } from "lucide-react";
+import { Eye, EyeOff, KeyRound, LogIn } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -29,8 +29,8 @@ interface DemoAccount {
 }
 
 const demoAccounts: DemoAccount[] = [
-  { label: "Customer demo", email: "customer@servicebook.app", password: "Customer123456" },
-  { label: "Admin demo", email: "admin@servicebook.app", password: "Admin123456" },
+  { label: "Customer demo", email: "customer@servicebook.app", password: "CustomerService" },
+  { label: "Admin demo", email: "admin@servicebook.app", password: "adminService" },
 ];
 
 export function LoginPage() {
@@ -143,26 +143,35 @@ export function LoginPage() {
         </Button>
       </form>
 
-      {import.meta.env.DEV ? (
-        <div className="mt-6 rounded-xl border border-dashed border-ink-300 bg-white p-3">
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-            Local demo accounts
+      <div className="mt-6 rounded-xl border border-brand-200 bg-brand-50/70 p-4">
+        <div className="flex items-center gap-2">
+          <KeyRound className="size-4 text-brand-700" aria-hidden="true" />
+          <p className="text-xs font-semibold uppercase tracking-wide text-brand-800">
+            Demo accounts
           </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {demoAccounts.map((account) => (
-              <button
-                key={account.email}
-                type="button"
-                onClick={() => fillDemo(account)}
-                className="rounded-lg border border-ink-200 px-2.5 py-1.5 text-left text-xs text-ink-600 transition hover:border-brand-400 hover:text-brand-800"
-              >
-                <span className="block font-semibold">{account.label}</span>
-                <span className="font-mono text-[11px]">{account.email}</span>
-              </button>
-            ))}
-          </div>
         </div>
-      ) : null}
+        <p className="mt-1 text-xs text-ink-600">
+          Click an account to fill in the email and password.
+        </p>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {demoAccounts.map((account) => (
+            <button
+              key={account.email}
+              type="button"
+              onClick={() => fillDemo(account)}
+              className="rounded-lg border border-ink-200 bg-white px-3 py-2 text-left transition hover:border-brand-400 hover:shadow-sm"
+            >
+              <span className="block text-xs font-semibold text-ink-800">{account.label}</span>
+              <span className="mt-1 block break-all font-mono text-[11px] text-ink-600">
+                {account.email}
+              </span>
+              <span className="block font-mono text-[11px] text-ink-600">
+                pw: {account.password}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
     </AuthLayout>
   );
 }

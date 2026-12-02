@@ -9,7 +9,13 @@ from app.modules.users.models import User
 from app.realtime.hub import RealtimeHub
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
-from tests.support import auth, booking_payload, login
+from tests.support import (
+    ADMIN_PASSWORD,
+    CUSTOMER_PASSWORD,
+    auth,
+    booking_payload,
+    login,
+)
 
 
 def connect_admin(client: TestClient, token: str) -> Any:
@@ -22,7 +28,7 @@ def connect_admin(client: TestClient, token: str) -> Any:
 
 
 def test_websocket_requires_first_message_auth(realtime_client: TestClient, admin: User) -> None:
-    token = login(realtime_client, admin.email, "Admin123456")
+    token = login(realtime_client, admin.email, ADMIN_PASSWORD)
     with realtime_client.websocket_connect("/api/v1/ws") as websocket:
         websocket.send_json({"type": "hello", "token": token})
         with pytest.raises(WebSocketDisconnect) as caught:
@@ -56,7 +62,7 @@ def test_websocket_rejects_foreign_origin(realtime_client: TestClient) -> None:
 
 
 def test_websocket_ready_payload(realtime_client: TestClient, admin: User) -> None:
-    token = login(realtime_client, admin.email, "Admin123456")
+    token = login(realtime_client, admin.email, ADMIN_PASSWORD)
     with realtime_client.websocket_connect("/api/v1/ws") as websocket:
         websocket.send_json({"type": "auth", "token": token})
         ready = websocket.receive_json()
@@ -72,7 +78,7 @@ def test_http_booking_creation_pushes_to_admin_socket(
     admin: User,
     service_factory: object,
 ) -> None:
-    admin_token = login(realtime_client, admin.email, "Admin123456")
+    admin_token = login(realtime_client, admin.email, ADMIN_PASSWORD)
     service = service_factory()  # type: ignore[operator]
     with realtime_client.websocket_connect("/api/v1/ws") as websocket:
         websocket.send_json({"type": "auth", "token": admin_token})
@@ -101,7 +107,7 @@ def test_customer_receives_its_own_status_update(
     admin_headers: dict[str, str],
     service_factory: object,
 ) -> None:
-    customer_token = login(realtime_client, customer.email, "Customer123456")
+    customer_token = login(realtime_client, customer.email, CUSTOMER_PASSWORD)
     service = service_factory()  # type: ignore[operator]
     booking = realtime_client.post(
         "/api/v1/bookings",

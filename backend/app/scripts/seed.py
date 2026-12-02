@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.clock import SystemClock
 from app.core.config import get_settings
 from app.core.logging import configure_logging, get_logger
-from app.core.security import hash_password
+from app.core.security import hash_password, verify_password
 from app.db.session import SessionLocal
 from app.modules.bookings.models import Booking, BookingStatusHistory
 from app.modules.bookings.reference import generate_reference
@@ -164,6 +164,11 @@ def seed() -> None:
 def _ensure_user(db: Session, *, email: str, full_name: str, password: str, role: UserRole) -> User:
     existing = db.scalar(select(User).where(func.lower(User.email) == email.lower()))
     if existing is not None:
+        # Keep the demo credentials in sync with the configured seed values so a
+        # password change takes effect on the next deploy without wiping data.
+        if not verify_password(password, existing.password_hash):
+            existing.password_hash = hash_password(password)
+            db.add(existing)
         return existing
     user = User(
         email=email,

@@ -9,8 +9,8 @@ from zoneinfo import ZoneInfo
 
 from fastapi.testclient import TestClient
 
-CUSTOMER_PASSWORD = "Customer123456"
-ADMIN_PASSWORD = "Admin123456"
+CUSTOMER_PASSWORD = "CustomerService"
+ADMIN_PASSWORD = "adminService"
 
 # The clock must sit slightly in the past so JWT "iat" is valid, while staying
 # close to wall-clock time so signed tokens remain valid for the whole run.

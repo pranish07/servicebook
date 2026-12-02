@@ -20,6 +20,14 @@ _WEAK_SECRETS = {
     "change-me",
     "your_super_secret_key_here",
 }
+# Demo credentials that are intentionally easy to type. They may only be used in
+# production when ALLOW_WEAK_DEMO_CREDENTIALS=true is set explicitly.
+_WEAK_SEED_PASSWORDS = {
+    "Admin123456",
+    "Customer123456",
+    "adminService",
+    "CustomerService",
+}
 
 
 class Settings(BaseSettings):
@@ -63,9 +71,12 @@ class Settings(BaseSettings):
 
     seed_on_start: bool = False
     seed_admin_email: str = "admin@servicebook.app"
-    seed_admin_password: str = "Admin123456"
+    seed_admin_password: str = "adminService"
     seed_customer_email: str = "customer@servicebook.app"
-    seed_customer_password: str = "Customer123456"
+    seed_customer_password: str = "CustomerService"
+    # Public demos intentionally ship easy-to-type credentials. Production
+    # deployments must opt in explicitly so the defaults stay unsafe by default.
+    allow_weak_demo_credentials: bool = False
 
     rate_limit_enabled: bool = True
     max_request_body_bytes: int = Field(default=1_048_576, ge=1024)
@@ -106,12 +117,17 @@ class Settings(BaseSettings):
             problems.append("COOKIE_SECURE must be true")
         if "*" in self.cors_origins:
             problems.append("CORS_ORIGINS must not contain a wildcard")
-        if self.seed_on_start and (
-            self.seed_admin_password == "Admin123456"
-            or self.seed_customer_password == "Customer123456"
+        if (
+            self.seed_on_start
+            and not self.allow_weak_demo_credentials
+            and (
+                self.seed_admin_password in _WEAK_SEED_PASSWORDS
+                or self.seed_customer_password in _WEAK_SEED_PASSWORDS
+            )
         ):
             problems.append(
-                "seed passwords must be changed when SEED_ON_START is used in production"
+                "seed passwords must be changed (or ALLOW_WEAK_DEMO_CREDENTIALS=true "
+                "for a public demo) when SEED_ON_START is used in production"
             )
         if self.metrics_enabled and not self.metrics_token:
             problems.append("METRICS_TOKEN is required when METRICS_ENABLED is true")

@@ -83,9 +83,9 @@ npm ci
 npm run dev   # http://localhost:5173, proxies /api to localhost:8000
 ```
 
-Demo accounts (dev seed):
-- Admin: `admin@servicebook.app` / `Admin123456`
-- Customer: `customer@servicebook.app` / `Customer123456`
+Demo accounts (seed; also shown on the login page):
+- Admin: `admin@servicebook.app` / `adminService`
+- Customer: `customer@servicebook.app` / `CustomerService`
 
 ## Verified gates (local run)
 

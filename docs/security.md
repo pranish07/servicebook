@@ -66,7 +66,8 @@ In-memory token-bucket (`RateLimiter`) per endpoint+IP:
 - `SECRET_KEY` is weak or < 32 chars
 - `COOKIE_SECURE` is false
 - `CORS_ORIGINS` contains `*`
-- `SEED_ON_START` with unchanged demo passwords (`Admin123456` / `Customer123456`)
+- `SEED_ON_START` with demo passwords (`adminService` / `CustomerService`)
+  unless `ALLOW_WEAK_DEMO_CREDENTIALS=true` is set explicitly
 - `METRICS_ENABLED` without `METRICS_TOKEN`
 
 ## Managed database URLs

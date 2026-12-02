@@ -4,13 +4,13 @@ ServiceBook live demo: ~12 minutes. Assumes a fresh local stack with the demo
 seed loaded (admin + customer accounts + 8 services + sample bookings).
 
 Demo accounts (dev seed):
-- Admin: `admin@servicebook.app` / `Admin123456`
-- Customer: `customer@servicebook.app` / `Customer123456`
+- Admin: `admin@servicebook.app` / `adminService`
+- Customer: `customer@servicebook.app` / `CustomerService`
 
 ## 0–2 min · Open & sign in as customer
 
 1. Open `http://localhost:5173` (or `http://localhost:8080` via nginx).
-2. Sign in as customer (`customer@servicebook.app` / `Customer123456`).
+2. Sign in as customer (`customer@servicebook.app` / `CustomerService`).
 3. Observe: "My bookings" landing shows your upcoming appointments and status
    counts (Pending/Confirmed/Completed/Cancelled).
 
@@ -27,7 +27,7 @@ Demo accounts (dev seed):
 
 ## 5–7 min · Sign in as admin & manage the queue
 
-1. Sign out, sign in as admin (`admin@servicebook.app` / `Admin123456`).
+1. Sign out, sign in as admin (`admin@servicebook.app` / `adminService`).
 2. Dashboard: open orders, today, next 7 days, 30-day revenue, bookings-per-day
    chart, top services.
 3. Open "Booking queue", find the customer's PENDING booking.

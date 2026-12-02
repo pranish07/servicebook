@@ -190,6 +190,13 @@ def test_production_configuration_rejects_unsafe_values() -> None:
         Settings(**{**base, "cors_origins": ["*"]})  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="seed passwords"):
         Settings(**{**base, "seed_on_start": True})  # type: ignore[arg-type]
+    assert Settings(
+        **{  # type: ignore[arg-type]
+            **base,
+            "seed_on_start": True,
+            "allow_weak_demo_credentials": True,
+        }
+    ).is_production
     with pytest.raises(ValueError, match="METRICS_TOKEN"):
         Settings(**{**base, "metrics_enabled": True})  # type: ignore[arg-type]
 
