@@ -5,6 +5,10 @@ worker) backed by an external PostgreSQL database, with the React frontend hoste
 on Vercel. A larger production topology can still run the worker as a separate
 service (see below).
 
+## Live demo
+- API: https://servicebook-api-vqr1.onrender.com
+- Frontend: https://servicebook-sooty.vercel.app
+
 ## Backend API (web service)
 - Runtime: Docker
 - Dockerfile: `./backend/Dockerfile`
@@ -48,7 +52,11 @@ service (see below).
 - Root directory: `frontend`
 - Build command: `npm ci && npm run build`
 - Output directory: `dist`
-- Environment: `VITE_WS_BASE_URL=https://<render-api-service>.onrender.com`
+- WebSocket URL: `VITE_WS_BASE_URL=https://<render-api-service>.onrender.com`.
+  Set it in the Vercel project environment, or commit it to
+  `frontend/.env.production` (the current deployment does this) so the value is
+  baked in at build time. Vercel rewrites do not proxy WebSocket upgrades, so the
+  browser must connect to Render directly.
 - `frontend/vercel.json` proxies `/api/*` to the Render service so refresh
   cookies stay first-party, and rewrites client-side routes to `index.html`.
 
