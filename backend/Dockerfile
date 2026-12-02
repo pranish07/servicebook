@@ -12,19 +12,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY backend/pyproject.toml backend/README.md ./
-RUN pip install -e ".[dev]"
+COPY backend/pyproject.toml ./
+COPY backend/app ./app
+RUN pip install ".[dev]"
 
-# COPY the rest of the backend in the final stage so the dev-dependency layer
-# is reused when only application code changes.
+# COPY the rest of the backend in the final stage so the dependency layer is
+# reused when only application code changes.
 FROM builder AS runtime
 
 WORKDIR /app
 COPY backend/app ./app
-COPY backend/tests ./tests
 COPY backend/alembic ./alembic
 COPY backend/alembic.ini ./
-COPY backend/.env ./.env.example 2>/dev/null || true
 
 ENV DATABASE_URL=postgresql+psycopg://servicebook:servicebook@db:5432/servicebook \
     REDIS_URL=redis://redis:6379/0 \
