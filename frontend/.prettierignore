@@ -2,4 +2,5 @@ node_modules
 dist
 coverage
 src/types/openapi.d.ts
+backend.openapi.json
 package-lock.json

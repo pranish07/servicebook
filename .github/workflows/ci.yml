@@ -130,7 +130,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/compose-action@v2
-        with:
-          project-directory: .
-          command: config -q
+      - name: Validate compose files
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.yml config -q
+          docker compose -f docker-compose.nginx.yml config -q
+          docker compose -f docker-compose.test.yml config -q
