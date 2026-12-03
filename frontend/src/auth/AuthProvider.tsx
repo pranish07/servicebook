@@ -28,7 +28,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function homeForRole(role: UserRole | undefined): string {
-  return role === "ADMIN" ? "/admin" : "/services";
+  return role === "ADMIN" ? "/admin" : "/dashboard";
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

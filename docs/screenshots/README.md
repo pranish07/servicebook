@@ -1,24 +1,31 @@
 # Screenshots
 
-This directory is intentionally empty in this session.
+Screenshots of ServiceBook live in this directory.
 
-Real screenshots of the running ServiceBook frontend could not be captured
-because:
+Capture settings: 1440x900 viewport, 100% browser zoom, no tokens, cookies,
+database URLs or cloud secrets visible.
 
-- Docker Desktop/WSL (Linux engine) was unavailable, so `docker compose up`
-  could not be run to produce a live frontend/backend stack.
-- No cloud credentials were available for a real Render/Vercel deployment.
+## Customer flow
 
-All UI work was verified instead through:
-- TypeScript typecheck (`tsc -b`)
-- ESLint (`npm run lint`)
-- Prettier format check (`npm run format:check`)
-- Production Vite build (`npm run build`, 622 kB bundle)
-- Vitest unit suite (**33 passed**)
+- `00-customer-dashboard.png`
+- `01-login.png`
+- `02-register.png`
+- `03-services-list.PNG`
+- `04-services-detail-slots.PNG`
+- `05-booking-form.PNG`
+- `06-booking-created.PNG`
+- `07-my-bookings.PNG`
+- `08-booking-detail.PNG`
 
-To capture screenshots locally once Docker is available:
+## Admin flow
 
-```bash
-docker compose up --build   # backend :8000, frontend :5173
-# then open http://localhost:5173 and capture each page
-```
+- `09-admin-dashboard.PNG`
+- `10-admin-bookings.PNG`
+- `11-admin-booking-detail.PNG`
+- `12-admin-services.PNG`
+- `13-admin-service-form.PNG`
+- `14-admin-users.PNG`
+
+## Errors
+
+- `15-error-forbidden.PNG`

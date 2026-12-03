@@ -1,13 +1,14 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { CalendarDays, CalendarPlus, Clock3, FilterX } from "lucide-react";
+import { CalendarDays, CalendarPlus, FilterX } from "lucide-react";
 import { useCallback } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 
+import { BookingCountCards } from "@/components/booking-count-cards";
 import { BookingTable } from "@/components/booking-table";
 import { DateRange } from "@/components/date-range";
 import { StatusFilter } from "@/components/status-filter";
+import { UpcomingBookings } from "@/components/upcoming-bookings";
 import { Alert } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -16,10 +17,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BookingStatusBadge } from "@/components/ui/status-badge";
 import { bookingsApi } from "@/lib/api";
 import { firstParam, intParam, parseBookingStatuses, withFilters } from "@/lib/filters";
-import { formatDateTime } from "@/lib/format";
 import { queryKeys } from "@/lib/queryKeys";
 import { STATUS_LABELS } from "@/lib/status";
 import type { BookingListParams } from "@/types/api";
@@ -93,53 +92,14 @@ export function MyBookingsPage() {
         }
       />
 
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Booking counts">
-        {(["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"] as const).map((status) => (
-          <button
-            key={status}
-            type="button"
-            onClick={() => update({ status: statuses.includes(status) ? [] : [status] })}
-            className={`surface p-4 text-left transition hover:border-brand-300 ${
-              statuses.includes(status) ? "ring-2 ring-brand-500/60" : ""
-            }`}
-          >
-            <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">
-              {STATUS_LABELS[status]}
-            </p>
-            <p className="mt-1.5 text-2xl font-semibold text-ink-950">{counts[status] ?? 0}</p>
-            <p className="mt-1 text-xs text-ink-400">Tap to filter</p>
-          </button>
-        ))}
-      </section>
+      <BookingCountCards
+        counts={counts}
+        selected={statuses}
+        onSelect={(status) => update({ status: statuses.includes(status) ? [] : [status] })}
+      />
 
-      {summaryQuery.data && summaryQuery.data.upcoming.length > 0 && !hasFilters ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>Next up</CardTitle>
-            <Badge tone="brand">Next appointments</Badge>
-          </CardHeader>
-          <CardContent className="grid gap-3 md:grid-cols-3">
-            {summaryQuery.data.upcoming.map((booking) => (
-              <Link
-                key={booking.id}
-                to={`/bookings/${booking.id}`}
-                className="rounded-xl border border-ink-200 p-4 transition hover:border-brand-400 hover:bg-brand-50/30"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <BookingStatusBadge status={booking.status} />
-                  <span className="font-mono text-[11px] text-ink-500">{booking.reference}</span>
-                </div>
-                <p className="mt-2 truncate text-sm font-semibold text-ink-900">
-                  {booking.service_name}
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-500">
-                  <Clock3 className="size-3.5" aria-hidden="true" />
-                  {formatDateTime(booking.scheduled_start)}
-                </p>
-              </Link>
-            ))}
-          </CardContent>
-        </Card>
+      {!hasFilters && summaryQuery.data ? (
+        <UpcomingBookings bookings={summaryQuery.data.upcoming} />
       ) : summaryQuery.isLoading ? (
         <Skeleton className="h-28 rounded-2xl" />
       ) : null}
