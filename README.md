@@ -24,7 +24,8 @@ Demo accounts, for review only:
 
 ## Demo video
 
-Demo video: <DEMO_VIDEO_URL>
+- Part 1: https://drive.google.com/file/d/1RiJ4MjgpYHU2RxmapQPD6_BkrrT8VG12/view?usp=sharing
+- Part 2: https://drive.google.com/file/d/1b-VMK4LNiPaEUohf91jioIEhfcP0iDqb/view?usp=sharing
 
 ## What it does
 

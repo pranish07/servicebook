@@ -1,6 +1,9 @@
 # Demo script
 
-Demo video: <DEMO_VIDEO_URL>
+Demo video:
+
+- Part 1: https://drive.google.com/file/d/1RiJ4MjgpYHU2RxmapQPD6_BkrrT8VG12/view?usp=sharing
+- Part 2: https://drive.google.com/file/d/1b-VMK4LNiPaEUohf91jioIEhfcP0iDqb/view?usp=sharing
 
 ServiceBook live demo: about 12 minutes. Use the live URLs below; the demo
 accounts are also shown on the login page.
