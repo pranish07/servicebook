@@ -67,11 +67,14 @@ In-memory token-bucket (`RateLimiter`) per endpoint+IP:
   `Strict-Transport-Security` in production.
 - `X-Frame-Options: DENY` and the Content-Security-Policy live only in
   `nginx/nginx.conf` (the Docker path), not in the API middleware.
+- `frontend/vercel.json` adds `X-Content-Type-Options: nosniff`,
+  `X-Frame-Options: DENY` and `Referrer-Policy: strict-origin-when-cross-origin`
+  to Vercel responses; these take effect on the next Vercel deploy.
 - CORS with credentials; origins from `CORS_ORIGINS` (no wildcard in prod).
 
-Known limitation: the Vercel-hosted frontend does not send `X-Frame-Options` or a
-Content-Security-Policy. Those headers are applied only on the Docker/nginx
-path.
+Known limitation: the Vercel-hosted frontend still has no
+Content-Security-Policy. A CSP is not added until its `connect-src` can be
+tested against the live API and WebSocket origins.
 
 ## Production configuration validator
 
