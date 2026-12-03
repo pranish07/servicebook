@@ -113,6 +113,7 @@ npm run dev   # http://localhost:5173, proxies /api to localhost:8000
 Customer and shared screens:
 
 - `/login` and `/register` — authentication.
+- `/dashboard` — customer dashboard with bookings by status and the next appointments.
 - `/services` — browse and filter the catalogue.
 - `/services/:serviceId` — service detail, availability and booking form.
 - `/bookings` — My bookings with URL-synced status, date and sort filters.
@@ -130,15 +131,15 @@ Admin screens:
 
 ## Verified gates
 
-These are the last recorded local results. The backend and frontend suites were
-not re-run in this pass because this pass only edits documentation.
+These are the last recorded local results. The frontend gates were re-run in
+this pass; the backend suite was not.
 
 - Backend: **275 passed**, coverage **91.10%** (gate 85%). Last verified by the
   author, not re-run in this pass.
 - `ruff check`, `ruff format --check`, `mypy app` — pass. Last verified by the
   author, not re-run in this pass.
-- Frontend: **33 tests passed**, lint, format:check, typecheck, production build
-  — pass. Last verified by the author, not re-run in this pass.
+- Frontend: **44 tests passed**, lint, format:check, typecheck, production build
+  — pass. Re-run in this pass.
 - Docker Compose files are validated for syntax in CI (`docker compose config
 -q`). The deployed stack was verified manually by the author.
 - `docker compose up` is not exercised in CI.
@@ -157,7 +158,8 @@ not re-run in this pass because this pass only edits documentation.
 ## Deployment
 
 - **Vercel** hosts the React frontend. `frontend/vercel.json` rewrites `/api/*`
-  to the Render service so refresh cookies stay first-party.
+  to the Render service so refresh cookies stay first-party, and adds
+  `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` headers.
 - **Render** runs one Docker web service with the API and an in-process
   notification worker. Health check path: `/ready`.
 - **Neon** provides the free PostgreSQL database.
@@ -174,6 +176,7 @@ Screenshots live in docs/screenshots/.
 
 | Screen                   | Image                                                                      |
 | ------------------------ | -------------------------------------------------------------------------- |
+| Customer dashboard       | ![Customer dashboard](docs/screenshots/00-customer-dashboard.png)          |
 | Login                    | ![Login](docs/screenshots/01-login.png)                                    |
 | Register                 | ![Register](docs/screenshots/02-register.png)                              |
 | Browse services          | ![Browse services](docs/screenshots/03-services-list.PNG)                  |

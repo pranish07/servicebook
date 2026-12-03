@@ -86,12 +86,15 @@ lines 60%, functions 55%, branches 50%, statements 60%
 - `queryClient.test.ts` — retry policy for 4xx vs 5xx
 - `pagination.test.tsx` — range, disabled states, page emission
 - `status-badge.test.tsx` — known/unknown status rendering
+- `booking-count-cards.test.tsx` — filter callback, link variant, five defaults
+- `DashboardPage.test.tsx` — counts and links, upcoming bookings, empty, error/retry, admin redirect
+- `AuthProvider.test.ts` — `homeForRole` for admin, customer and unknown role
 
 ### Results
 
-Last verified by the author; not re-run in this documentation pass.
+Re-run in this pass.
 
-- **33 passed** across 7 files
+- **44 passed** across 10 files
 - lint, format:check, typecheck, production build — all pass
 
 ## CI

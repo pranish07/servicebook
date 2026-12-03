@@ -127,7 +127,8 @@ by default, but it is committed as documentation of intent).
 Live topology:
 
 - **Vercel** hosts the React frontend. `frontend/vercel.json` rewrites `/api/*`
-  to the Render service so refresh cookies stay first-party.
+  to the Render service so refresh cookies stay first-party, and adds
+  `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` headers.
 - **Render** runs one Docker web service with the API and an in-process
   notification worker. Health check path: `/ready`.
 - **Neon** provides the free PostgreSQL database.

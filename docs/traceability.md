@@ -35,19 +35,19 @@ the last local pass; the live deployment was checked manually by the author.
 
 ## Frontend requirements
 
-| Requirement                | Implemented                                       | Tests           | Verified  |
-| -------------------------- | ------------------------------------------------- | --------------- | --------- |
-| 15 pages / 16 routes       | src/pages/ (15 page components, 16 route entries) | —               | typecheck |
-| Strict TypeScript          | tsconfig strict + noUncheckedIndexedAccess        | tsc -b          | pass      |
-| Tailwind + Radix           | tailwind.config.ts + @radix-ui                    | lint            | pass      |
-| TanStack Query             | queryClient, useQuery/useMutation                 | —               | build     |
-| RHF + Zod                  | react-hook-form + zodResolver                     | —               | build     |
-| URL-synced filters         | filters.ts (withFilters)                          | filters.test.ts | pass      |
-| Single-flight refresh      | lib/api.ts refreshSession                         | api.test.ts     | pass      |
-| Realtime hook              | RealtimeProvider                                  | —               | build     |
-| Loading/error/empty states | Skeleton/ErrorState/EmptyState                    | —               | build     |
-| Accessible responsive UI   | aria labels, focus-visible, skip link             | —               | lint      |
-| Frontend tests             | vitest 33 tests                                   | test:run        | 33 passed |
+| Requirement                | Implemented                                                           | Tests           | Verified  |
+| -------------------------- | --------------------------------------------------------------------- | --------------- | --------- |
+| 16 pages / 17 routes       | src/pages/ (16 page components incl. DashboardPage, 17 route entries) | —               | typecheck |
+| Strict TypeScript          | tsconfig strict + noUncheckedIndexedAccess                            | tsc -b          | pass      |
+| Tailwind + Radix           | tailwind.config.ts + @radix-ui                                        | lint            | pass      |
+| TanStack Query             | queryClient, useQuery/useMutation                                     | —               | build     |
+| RHF + Zod                  | react-hook-form + zodResolver                                         | —               | build     |
+| URL-synced filters         | filters.ts (withFilters)                                              | filters.test.ts | pass      |
+| Single-flight refresh      | lib/api.ts refreshSession                                             | api.test.ts     | pass      |
+| Realtime hook              | RealtimeProvider                                                      | —               | build     |
+| Loading/error/empty states | Skeleton/ErrorState/EmptyState                                        | —               | build     |
+| Accessible responsive UI   | aria labels, focus-visible, skip link                                 | —               | lint      |
+| Frontend tests             | vitest 44 tests                                                       | test:run        | 44 passed |
 
 ## Infrastructure requirements
 

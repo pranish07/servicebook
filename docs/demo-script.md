@@ -20,13 +20,14 @@ Demo accounts (demo data, for review only):
 1. Open https://servicebook-api-vqr1.onrender.com/ready first to wake the free
    Render instance, then open https://servicebook-sooty.vercel.app.
 2. Sign in as customer (`customer@servicebook.app` / `CustomerService`).
-3. Observe: the customer lands on "Browse services". Open "My bookings" to show
-   upcoming appointments and status counts (Pending/Confirmed/Completed/
-   Cancelled).
+3. Observe: the customer lands on the dashboard: bookings by status (Pending,
+   Confirmed, In progress, Completed, Cancelled) and the next appointments.
 
 ## 2–5 min · Browse services and book
 
-1. Go to "Browse services". Use search, category, and price filters.
+_Click Browse services in the menu._
+
+1. Use search, category, and price filters.
 2. Open a service (for example Deep Home Cleaning). Note duration, capacity,
    opening hours (Asia/Kathmandu).
 3. Pick a date and an available slot. The "left" count decrements as others
