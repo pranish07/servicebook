@@ -14,19 +14,24 @@ describes the system design, layering, data flow, and operational concerns.
 
 ## Tech stack
 
-| Layer | Choice | Rationale |
-|-------|--------|-----------|
-| API | FastAPI + Python 3.12 | Async-ready, Pydantic v2 validation, excellent OpenAPI |
-| DB | PostgreSQL 16 | `FOR UPDATE`, CHECK constraints, enums as varchar |
-| Migrations | Alembic | Versioned schema, `alembic check` in CI |
-| Validation | Pydantic v2 | Strict models, `extra="forbid"`, Decimal money |
-| Cache | Redis 7 + fakeredis (tests) | Version-token keys, TTL, fail-open BYPASS |
-| Realtime | WebSocket + Redis pub/sub | First-message auth, best-effort delivery |
-| Auth | PyJWT + rotating refresh | Short access tokens, opaque refresh cookie, family revocation |
-| Frontend | React 18 + Vite + TypeScript | Strict TS, fast dev server |
-| UI | Tailwind + Radix + TanStack Query + RHF/Zod | Accessible, responsive, cached server state |
-| Tests | pytest + vitest | Real Postgres for backend; fakeredis for cache |
-| CI/CD | GitHub Actions | Lint, typecheck, tests, build, compose config check |
+| Layer      | Choice                                      | Rationale                                                     |
+| ---------- | ------------------------------------------- | ------------------------------------------------------------- |
+| API        | FastAPI + Python 3.12                       | Async-ready, Pydantic v2 validation, excellent OpenAPI        |
+| DB         | PostgreSQL 16                               | `FOR UPDATE`, CHECK constraints, enums as varchar             |
+| Migrations | Alembic                                     | Versioned schema, `alembic check` in CI                       |
+| Validation | Pydantic v2                                 | Strict models, `extra="forbid"`, Decimal money                |
+| Cache      | Redis 7 + fakeredis (tests)                 | Version-token keys, TTL, fail-open BYPASS                     |
+| Realtime   | WebSocket + Redis pub/sub                   | First-message auth, best-effort delivery                      |
+| Auth       | PyJWT + rotating refresh                    | Short access tokens, opaque refresh cookie, family revocation |
+| Frontend   | React 18 + Vite + TypeScript                | Strict TS, fast dev server                                    |
+| UI         | Tailwind + Radix + TanStack Query + RHF/Zod | Accessible, responsive, cached server state                   |
+| Tests      | pytest + vitest                             | Real Postgres for backend; fakeredis for cache                |
+| CI/CD      | GitHub Actions                              | Lint, typecheck, tests, build, compose config check           |
+
+## Data model
+
+See [data-model.md](data-model.md) for tables, columns, constraints and indexes,
+and [ER-diagram.md](ER-diagram.md) for the Mermaid entity-relationship diagram.
 
 ## Module layering
 
@@ -97,13 +102,13 @@ by default, but it is committed as documentation of intent).
 
 ## Operational endpoints
 
-| Endpoint | Purpose | Auth |
-|----------|---------|------|
-| `/health` | Liveness | none |
-| `/ready` | Readiness (DB required, Redis optional) | none |
-| `/metrics` | Prometheus | `X-Metrics-Token` |
-| `/docs` | OpenAPI UI | none |
-| `/api/v1/auth/*` | Register/login/refresh/logout/me | mixed |
+| Endpoint         | Purpose                                 | Auth              |
+| ---------------- | --------------------------------------- | ----------------- |
+| `/health`        | Liveness                                | none              |
+| `/ready`         | Readiness (DB required, Redis optional) | none              |
+| `/metrics`       | Prometheus                              | `X-Metrics-Token` |
+| `/docs`          | OpenAPI UI                              | none              |
+| `/api/v1/auth/*` | Register/login/refresh/logout/me        | mixed             |
 
 ## Security boundaries
 
@@ -118,6 +123,18 @@ by default, but it is committed as documentation of intent).
   messages never leak internals.
 
 ## Deployment
+
+Live topology:
+
+- **Vercel** hosts the React frontend. `frontend/vercel.json` rewrites `/api/*`
+  to the Render service so refresh cookies stay first-party.
+- **Render** runs one Docker web service with the API and an in-process
+  notification worker. Health check path: `/ready`.
+- **Neon** provides the free PostgreSQL database.
+- **WebSockets** connect directly to Render through `VITE_WS_BASE_URL`. Vercel
+  rewrites cannot proxy WebSocket upgrades.
+
+Local and CI:
 
 - Docker Compose (dev + prod with nginx): `docker-compose.yml`,
   `docker-compose.nginx.yml`, `docker-compose.test.yml`
