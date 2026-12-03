@@ -36,6 +36,7 @@ interface NavItem {
 }
 
 const customerNav: NavItem[] = [
+  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/services", label: "Browse services", icon: Compass },
   { to: "/bookings", label: "My bookings", icon: CalendarDays },
   { to: "/notifications", label: "Notifications", icon: Bell, badge: true },
