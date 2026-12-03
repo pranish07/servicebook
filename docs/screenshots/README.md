@@ -7,7 +7,7 @@ database URLs or cloud secrets visible.
 
 ## Customer flow
 
-- `00-customer-dashboard.png`
+- `16-customer-dashboard.PNG`
 - `01-login.png`
 - `02-register.png`
 - `03-services-list.PNG`

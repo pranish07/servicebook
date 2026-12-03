@@ -176,7 +176,7 @@ Screenshots live in docs/screenshots/.
 
 | Screen                   | Image                                                                      |
 | ------------------------ | -------------------------------------------------------------------------- |
-| Customer dashboard       | ![Customer dashboard](docs/screenshots/00-customer-dashboard.png)          |
+| Customer dashboard       | ![Customer dashboard](docs/screenshots/16-customer-dashboard.PNG)          |
 | Login                    | ![Login](docs/screenshots/01-login.png)                                    |
 | Register                 | ![Register](docs/screenshots/02-register.png)                              |
 | Browse services          | ![Browse services](docs/screenshots/03-services-list.PNG)                  |
