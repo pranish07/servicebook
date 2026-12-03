@@ -5,6 +5,7 @@ import { GuestRoute, ProtectedRoute } from "@/auth/ProtectedRoute";
 import { AppShell } from "@/components/app-shell";
 import { ScrollToTop } from "@/components/scroll-to-top";
 import { BookingDetailPage } from "@/pages/BookingDetailPage";
+import { DashboardPage } from "@/pages/DashboardPage";
 import { ForbiddenPage } from "@/pages/ForbiddenPage";
 import { LoginPage } from "@/pages/LoginPage";
 import { MyBookingsPage } from "@/pages/MyBookingsPage";
@@ -55,6 +56,7 @@ export function App() {
           }
         >
           <Route index element={<HomeRedirect />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="services" element={<ServicesPage />} />
           <Route path="services/:serviceId" element={<ServiceDetailPage />} />
           <Route path="bookings" element={<MyBookingsPage />} />
