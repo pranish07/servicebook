@@ -7,12 +7,14 @@ production-safe configuration validator.
 ## Authentication
 
 ### Access tokens
+
 - JWT signed with `SECRET_KEY`, 15-minute TTL (configurable 1–1440 min).
 - Stored in memory only by the frontend; not in a cookie.
 - Included as `Authorization: Bearer <token>`.
 
 ### Refresh tokens
-- Opaque random token, argon2-hashed in the DB.
+
+- Opaque random token, SHA-256-hashed in the DB.
 - HttpOnly, SameSite=Lax cookie named `sb_refresh`, path `/api/v1/auth`.
 - TTL 7 days (configurable 1–90 days).
 - **Rotation**: every `/auth/refresh` issues a new token and revokes the old one.
@@ -21,7 +23,9 @@ production-safe configuration validator.
 - Missing cookie → 401 `TOKEN_MISSING`.
 
 ### Browser-request guard
+
 `/auth/refresh` and `/auth/logout` require:
+
 - `X-Requested-With: XMLHttpRequest`
 - An `Origin` header matching an allowed CORS origin (or absent)
 
@@ -35,9 +39,10 @@ This mitigates cross-site request forgery on the rotating cookie.
 - Role is stored uppercase, enforced by `require_roles(UserRole.X)` dependencies.
 - Self-registration always forces `CUSTOMER`; the `role` field is not accepted.
 
-## Session & lockout
+## Session and lockout
 
-- Failed logins are recorded per email+IP (`failed_logins`).
+- Failed logins increment `users.failed_login_attempts`; after five failures
+  the account is locked through `users.locked_until`.
 - Repeated failures lock the account (`ACCOUNT_LOCKED`, 423) with a
   `Retry-After` window.
 - Refresh tokens older than 7 days are cleaned up by the outbox worker.
@@ -46,23 +51,32 @@ This mitigates cross-site request forgery on the rotating cookie.
 ## Rate limiting
 
 In-memory token-bucket (`RateLimiter`) per endpoint+IP:
+
 - register: 5/hr
 - login: 10/min
 - refresh: 30/min
 - booking create: 20/min per customer
 - Disabled in tests (`RATE_LIMIT_ENABLED=false`).
 
-## Request size & headers
+## Request size and headers
 
 - Body limit `MAX_REQUEST_BODY_BYTES` (default 1 MiB).
 - `RequestIDMiddleware` sets `X-Request-ID` on every response.
-- `SecurityHeadersMiddleware`: `X-Frame-Options: DENY`,
-  `X-Content-Type-Options: nosniff`, `Referrer-Policy`, CSP.
+- `SecurityHeadersMiddleware` (API) sets `Cache-Control: no-store`,
+  `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and
+  `Strict-Transport-Security` in production.
+- `X-Frame-Options: DENY` and the Content-Security-Policy live only in
+  `nginx/nginx.conf` (the Docker path), not in the API middleware.
 - CORS with credentials; origins from `CORS_ORIGINS` (no wildcard in prod).
+
+Known limitation: the Vercel-hosted frontend does not send `X-Frame-Options` or a
+Content-Security-Policy. Those headers are applied only on the Docker/nginx
+path.
 
 ## Production configuration validator
 
 `Settings._production_safety` raises at startup when `ENVIRONMENT=production` if:
+
 - `SECRET_KEY` is weak or < 32 chars
 - `COOKIE_SECURE` is false
 - `CORS_ORIGINS` contains `*`
@@ -79,6 +93,7 @@ normalised to `postgresql+psycopg://` so SQLAlchemy uses the psycopg v3 driver.
 
 Single envelope `{"error": {code, message, details, request_id}}`. Codes are
 stable; messages may change. HTTP statuses:
+
 - 400 BadRequest, 401 Unauthorized, 403 Forbidden, 404 NotFound,
 - 409 Conflict (capacity, duplicates, transitions, version), 422 Unprocessable
   (validation, idempotency mismatch), 423 Locked, 429 RateLimited.
@@ -87,14 +102,14 @@ Errors never include stack traces or internal SQL.
 
 ## Threat model & residual risks
 
-| Threat | Mitigation | Residual |
-|--------|------------|----------|
-| Stolen refresh token | HttpOnly, rotation, family revocation | Token valid until use/expiry |
-| CSRF on refresh cookie | X-Requested-With + Origin check | None significant |
-| Concurrent double-booking | `FOR UPDATE` + sweep line | Serialised per service |
-| Replay of idempotent request | Payload fingerprint, replay detection | None |
-| Cache poisoning | Version-token invalidation, fail-open BYPASS | Stale data up to TTL |
-| WS message spoofing | First-message JWT auth per socket | Events are hints only |
+| Threat                       | Mitigation                                   | Residual                     |
+| ---------------------------- | -------------------------------------------- | ---------------------------- |
+| Stolen refresh token         | HttpOnly, rotation, family revocation        | Token valid until use/expiry |
+| CSRF on refresh cookie       | X-Requested-With + Origin check              | None significant             |
+| Concurrent double-booking    | `FOR UPDATE` + sweep line                    | Serialised per service       |
+| Replay of idempotent request | Payload fingerprint, replay detection        | None                         |
+| Cache poisoning              | Version-token invalidation, fail-open BYPASS | Stale data up to TTL         |
+| WS message spoofing          | First-message JWT auth per socket            | Events are hints only        |
 
 ## Checklist for production
 
